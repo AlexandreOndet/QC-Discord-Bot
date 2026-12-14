@@ -9,8 +9,8 @@ Posts an announcement in the QC Discord for every new WCA competition in Quebec,
 - **New comp**: `announced_at` is within the 5-minute window `[end - 5 min, end)`, where `end` is a multiple of 5 minutes. Each window is checked 2 minutes after it ends, to allow for WCA list lag. Windows tile time with no overlap, so each comp is posted once, within about 2 to 7 minutes of being announced. Restarts don't backfill or repeat a window.
 - **Output**: one message per new comp, pinging @everyone.
 - **Errors**: a failed check is logged and retried up to 3 times, 1 minute apart, for the same window; after that the window is skipped.
-- **Commands**: registered at bot startup. Replies are ephemeral and deferred first, so slow WCA or Discord responses don't hit Discord's 3 s limit. Both work only in the QC server (fixed channel and category ids).
-- **Logs** (`journalctl -u qc-bot`): every `/announce` (posted, preview, not found, failed) and `/projet` (created, setup problem, failed), with user and channel, every automatic post, failed checks, and an `alive` line each hour.
+- **Commands**: registered at bot startup. Replies are ephemeral. Slash commands and Modifier saves are deferred first, so slow WCA or Discord responses don't hit Discord's 3 s limit. `/projet` works only in the QC server (fixed role and category ids).
+- **Logs** (`journalctl -u qc-bot`): every `/announce` (posted, preview, not found, failed), `/projet` (created, setup problem, failed) and Modifier saves (edited, failed), with user and channel, every automatic post, failed checks, and an `alive` line each hour.
 
 ## `/announce url:<comp URL or id> [private:true|false]`
 - Builds the message for that comp (any comp, Quebec or not).
@@ -27,6 +27,12 @@ Posts an announcement in the QC Discord for every new WCA competition in Quebec,
 - Roles are fixed ids. A role or the anchor category missing: ephemeral error, nothing created.
 - A Discord error midway: whatever was created is deleted, so the command can just be rerun.
 - Bot needs Manage Channels and Manage Roles.
+
+## Modifier (right-click a message > Apps > Modifier)
+- Fixes a bot post in place, such as an announcement with a wrong event name. Reposting would ping @everyone again and lose the reactions.
+- Opens a form pre-filled with the message text; saving replaces the text. Reactions stay, and Discord sends no new notification for an edit.
+- Only the bot's own messages: on any other message, ephemeral error.
+- Same visibility as `/announce`: members with "Mention @everyone".
 
 ## CLI
 - `node bot.js print <compId|comp URL>` prints the message to stdout, without connecting to Discord.
@@ -68,7 +74,7 @@ Posts an announcement in the QC Discord for every new WCA competition in Quebec,
 | 777 | 7x7 | 444bf | 4x4 à l'aveugle |
 | 333bf | 3x3 à l'aveugle | 555bf | 5x5 à l'aveugle |
 | 333fm | FMC | 333mbf | 3x3 résolution multiple à l’aveugle |
-| 333oh | 3x3 à une main | | |
+| 333oh | 3x3 à une main | fto | Octaminx (FTO) |
 
 ## Acceptance examples
 Expected output from the live WCA data.
@@ -118,4 +124,4 @@ Championnat Québécois 2026
 ```
 
 ## Out of scope
-Editing or deleting posts, non-Quebec comps in the automatic check, cancellation notices, intro lines like "Le second championnat provincial du Québec est arrivé!".
+Deleting posts, non-Quebec comps in the automatic check, cancellation notices, intro lines like "Le second championnat provincial du Québec est arrivé!".

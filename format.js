@@ -5,6 +5,7 @@ const EVENTS = {
   '333bf': "3x3 à l'aveugle", '333fm': 'FMC', '333oh': '3x3 à une main',
   clock: 'Horloge', minx: 'Mégaminx', pyram: 'Pyraminx', skewb: 'Skewb', sq1: 'Square-1',
   '444bf': "4x4 à l'aveugle", '555bf': "5x5 à l'aveugle", '333mbf': '3x3 résolution multiple à l’aveugle',
+  fto: 'Octaminx (FTO)',
 };
 
 export function formatDates(start, end) {

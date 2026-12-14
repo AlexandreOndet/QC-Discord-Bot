@@ -1,6 +1,6 @@
 # QC Discord Bot
 
-Announces new Quebec WCA competitions in the QC Discord and creates competition project channels (`/projet`). Behavior: [SPEC.md](SPEC.md).
+Announces new Quebec WCA competitions in the QC Discord, creates competition project channels (`/projet`), and can fix its own posts in place (right-click > Apps > Modifier). Behavior: [SPEC.md](SPEC.md).
 
 ```sh
 npm install

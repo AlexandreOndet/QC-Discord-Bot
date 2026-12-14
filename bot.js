@@ -1,4 +1,7 @@
-import { ChannelType, Client, GatewayIntentBits, InteractionContextType, MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import {
+  ApplicationCommandType, ChannelType, Client, ContextMenuCommandBuilder, GatewayIntentBits, InteractionContextType,
+  MessageFlags, ModalBuilder, PermissionFlagsBits, SlashCommandBuilder, TextInputStyle,
+} from 'discord.js';
 import { format, compId, announcedIn, windowEnd } from './format.js';
 
 const WCA = 'https://www.worldcubeassociation.org/api/v0/competitions';
@@ -44,6 +47,36 @@ const projetCmd = new SlashCommandBuilder()
   .addStringOption((o) => o.setName('nom').setDescription('Nom du projet').setRequired(true).setMaxLength(92))
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
   .setContexts(InteractionContextType.Guild);
+
+const editCmd = new ContextMenuCommandBuilder()
+  .setName('Modifier')
+  .setType(ApplicationCommandType.Message)
+  .setDefaultMemberPermissions(PermissionFlagsBits.MentionEveryone)
+  .setContexts(InteractionContextType.Guild);
+
+const NOT_MINE = 'Je ne peux modifier que mes propres messages.';
+
+const editForm = (msg) =>
+  new ModalBuilder()
+    .setCustomId(`edit:${msg.id}`)
+    .setTitle('Modifier le message')
+    .addLabelComponents((l) =>
+      l.setLabel('Texte').setTextInputComponent((t) =>
+        t.setCustomId('content').setStyle(TextInputStyle.Paragraph).setValue(msg.content).setMaxLength(2000))); // Discord's message length limit
+
+async function edit(i, log) {
+  // The message id makes a round trip through the form's customId, which the user's Discord client sends back.
+  // The right-click handler already checked the author, but the id is rechecked because it no longer comes straight from Discord.
+  const msg = await i.channel.messages.fetch(i.customId.split(':')[1]);
+  if (msg.author.id !== client.user.id) {
+    log('not mine');
+    return NOT_MINE;
+  }
+  // Announcements are posted with `ping`; editing with the same allowedMentions keeps their @everyone rendered as a mention.
+  await msg.edit({ content: i.fields.getTextInputValue('content'), allowedMentions: ping });
+  log('edited');
+  return 'Message modifié.';
+}
 
 async function announce(i, log) {
   const id = compId(i.options.getString('url'));
@@ -106,12 +139,19 @@ async function projet(i, log) {
   }
 }
 
-const handlers = { announce, projet };
+const handlers = { announce, projet, edit };
 
 client.on('interactionCreate', async (i) => {
-  const handler = i.isChatInputCommand() && handlers[i.commandName];
+  // The Modifier command must open its form as its first reply: Discord refuses a form after deferReply, which the shared path below calls first.
+  if (i.isMessageContextMenuCommand()) {
+    const mine = i.targetMessage.author.id === client.user.id;
+    const reply = mine ? i.showModal(editForm(i.targetMessage)) : i.reply({ content: NOT_MINE, flags: MessageFlags.Ephemeral });
+    return reply.catch((e) => console.error(`Modifier failed (${i.user.tag})`, e));
+  }
+  const [name, arg] = i.isChatInputCommand() ? [i.commandName, i.options.data[0]?.value] : i.isModalSubmit() ? i.customId.split(':') : [];
+  const handler = handlers[name];
   if (!handler) return;
-  const label = `/${i.commandName} ${i.options.data[0]?.value ?? ''}`;
+  const label = `/${name} ${arg ?? ''}`;
   const who = `${i.user.tag} in #${i.channel?.name}`;
   try {
     await i.deferReply({ flags: MessageFlags.Ephemeral });
@@ -161,7 +201,7 @@ client.once('clientReady', async () => {
     await postNew(windowEnd(Date.now(), EVERY), Number(process.argv[3] ?? 1) * 60);
     process.exit(0);
   }
-  await client.application.commands.set([announceCmd, projetCmd]);
+  await client.application.commands.set([announceCmd, projetCmd, editCmd]);
   console.log(`logged in as ${client.user.tag}`);
   schedule();
 });
