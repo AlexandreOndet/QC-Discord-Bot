@@ -16,6 +16,7 @@ DISCORD_TOKEN=... ANNOUNCE_CHANNEL_ID=... npm start
 3. **Bot**: Reset Token, copy it (`DISCORD_TOKEN`, ~70 chars with two dots; not the OAuth2 Client Secret). Untick Public Bot. No privileged intents needed.
 4. **OAuth2 > URL Generator**: scopes `bot`, `applications.commands`; permissions `Send Messages`, `Mention Everyone`, `Manage Channels`, `Manage Roles`. Nothing to save: open the Generated URL at the bottom and pick the server. Redirects and Public Client stay empty/off. Already installed: add Manage Channels and Manage Roles to the bot's role instead (Server Settings > Roles).
 5. Discord settings > Advanced > Developer Mode, then right-click the announcement channel > Copy Channel ID (`ANNOUNCE_CHANNEL_ID`).
+6. Once the bot has started: Server Settings > Integrations > the bot > `/projet` > Add roles or members > Délégué-QC. Without this step, members with the Délégué-QC role do not see `/projet`. Discord deletes this setting when the command is renamed, so repeat the step after a rename.
 
 ## GCP (e2-micro VM)
 ```sh

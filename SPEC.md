@@ -23,7 +23,7 @@ Posts an announcement in the QC Discord for every new WCA competition in Quebec,
 - Creates a category `<nom>` placed right above category `1019989519166095360`, visible only to Administrateur, Modérateur, Délégué WCA and Organisateur.
 - Inside it: `<nom>-public` (same roles) and `<nom>-private` (Délégué-QC only).
 - `nom`: at most 92 characters, so `<nom>-private` fits Discord's 100.
-- Only members with "Manage Channels" see the command.
+- Only members with "Manage Channels" and members with the Délégué-QC role see the command. The bot sets the "Manage Channels" rule. Discord does not let a bot grant a command to a role, so a server admin allows Délégué-QC by hand (README, Discord setup).
 - Roles are fixed ids. A role or the anchor category missing: ephemeral error, nothing created.
 - A Discord error midway: whatever was created is deleted, so the command can just be rerun.
 - Bot needs Manage Channels and Manage Roles.
